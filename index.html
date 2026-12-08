@@ -16,7 +16,9 @@ svg{display:block;fill:currentColor}
 header{background:var(--head);color:var(--htxt);display:flex;align-items:center;gap:6px;padding:8px 6px 8px 6px;padding-top:calc(8px + env(safe-area-inset-top,0px));flex:none}
 .ib{background:none;border:0;color:inherit;width:42px;height:42px;display:grid;place-items:center;border-radius:50%;cursor:pointer;flex:none}
 .avatar{width:44px;height:44px;border-radius:50%;flex:none;overflow:hidden;background:linear-gradient(135deg,#2e7d6b,#e0a339 55%,#c0392b);display:grid;place-items:center;color:#fff}
+.avatar{position:relative}
 .avatar svg{width:26px;height:26px}
+.avatar img,.av img,.vav img,.gav img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .who{flex:1;min-width:0;padding-left:6px}
 .who b{display:block;font-size:19px;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.25}
 .who small{font-size:14px;color:var(--hsub);display:block}
@@ -28,7 +30,7 @@ header{background:var(--head);color:var(--htxt);display:flex;align-items:center;
  background-size:160px}
 .chip{display:table;margin:10px auto;font-size:15px;background:var(--pill);color:var(--txt);padding:9px 22px;border-radius:20px;box-shadow:0 1px 1px rgba(11,20,26,.1)}
 .row{display:flex;align-items:flex-end;gap:6px;margin:0 0 9px}
-.av{width:36px;height:36px;border-radius:50%;flex:none;display:grid;place-items:center;color:#fff;font-size:15px;font-weight:500;overflow:hidden;background-size:cover;background-position:center;margin-bottom:2px}
+.av{width:36px;height:36px;border-radius:50%;flex:none;display:grid;place-items:center;color:#fff;font-size:15px;font-weight:500;overflow:hidden;position:relative;margin-bottom:2px}
 .bubble{background:var(--in);border-radius:4px 18px 18px 18px;padding:6px 6px 7px;box-shadow:0 1px 1px rgba(11,20,26,.1);width:78%;max-width:350px;position:relative;min-width:0}
 .hd{display:flex;justify-content:space-between;gap:10px;padding:2px 8px 4px;font-size:15px;align-items:baseline}
 .hd b{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -70,7 +72,24 @@ header{background:var(--head);color:var(--htxt);display:flex;align-items:center;
 #viewer{position:absolute;inset:0;background:#000;z-index:10;display:none;flex-direction:column}
 #viewer.on{display:flex}
 .vbar{display:flex;align-items:center;gap:6px;color:#fff;padding:6px;padding-top:calc(6px + env(safe-area-inset-top,0px));background:linear-gradient(rgba(0,0,0,.7),transparent);position:absolute;top:0;left:0;right:0;z-index:2}
-.vbar b{font-weight:500;font-size:16px;display:block}.vbar small{font-size:12.5px;opacity:.8}
+.vav,.gav{width:38px;height:38px;border-radius:50%;flex:none;overflow:hidden;position:relative;display:grid;place-items:center;color:#fff;font-weight:500;font-size:16px}
+.vbar b{font-weight:500;font-size:16px;display:block}
+/* orodha ya makundi */
+.glist{margin:16px 0 6px;background:var(--in);border-radius:14px;box-shadow:0 1px 1px rgba(11,20,26,.1);overflow:hidden}
+.glist h3{font-size:15px;font-weight:500;color:var(--green);padding:14px 16px 6px}
+.g{display:flex;align-items:center;gap:13px;padding:10px 16px;cursor:pointer}
+.g:active{background:var(--chip)}
+.gav{width:50px;height:50px;font-size:22px}
+.gb{flex:1;min-width:0;border-bottom:1px solid var(--line);padding-bottom:10px}
+.g:last-child .gb{border-bottom:0;padding-bottom:0}
+.g1{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.g1 b{font-weight:500;font-size:16.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.g1 span{font-size:12.5px;color:var(--sub);flex:none}
+.g1 span.new{color:var(--green)}
+.g2{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:2px}
+.g2 p{font-size:14.5px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.g2 p em{font-style:normal;color:var(--txt);opacity:.75}
+.badge{background:var(--green);color:#fff;font-size:12px;font-weight:500;min-width:20px;height:20px;border-radius:10px;padding:0 6px;display:grid;place-items:center;flex:none}.vbar small{font-size:12.5px;opacity:.8}
 #player{flex:1;width:100%;min-height:0;background:#000}
 .nav{position:absolute;bottom:80px;left:0;right:0;display:flex;justify-content:space-between;padding:0 12px;pointer-events:none;z-index:2}
 .nav button{pointer-events:auto;background:rgba(255,255,255,.18);border:0;color:#fff;width:42px;height:42px;border-radius:50%;cursor:pointer;display:grid;place-items:center}
@@ -117,7 +136,7 @@ header{background:var(--head);color:var(--htxt);display:flex;align-items:center;
   <div class="card">
    <button class="x" id="mx" aria-label="Funga">×</button>
    <h2 id="mt">Ingia</h2>
-   <p>Ingia ili kuona video zote kwa urefu wake kamili.</p>
+   <p>Ingia ili kujiunga na makundi na kutuma ujumbe.</p>
    <input id="em" type="email" placeholder="Barua pepe" autocomplete="email">
    <input id="pw" type="password" placeholder="Nenosiri" autocomplete="current-password">
    <div class="err" id="err"></div>
@@ -127,7 +146,7 @@ header{background:var(--head);color:var(--htxt);display:flex;align-items:center;
  </div>
 
  <div id="viewer">
-  <div class="vbar"><button class="ib" id="close" aria-label="Funga" style="color:#fff"><svg width="24" height="24"><use href="#i-back"/></svg></button><div><b id="vn"></b><small id="vc"></small></div></div>
+  <div class="vbar"><button class="ib" id="close" aria-label="Funga" style="color:#fff"><svg width="24" height="24"><use href="#i-back"/></svg></button><div class="vav" id="vav"></div><div><b id="vn"></b><small id="vc"></small></div></div>
   <video id="player" controls playsinline></video>
   <div class="nav"><button id="prev" aria-label="Iliyotangulia"><svg width="24" height="24"><use href="#i-prev"/></svg></button><button id="next" aria-label="Inayofuata"><svg width="24" height="24"><use href="#i-next"/></svg></button></div>
  </div>
@@ -141,15 +160,29 @@ const FIREBASE_CONFIG = {
   // Bandika config ya Firebase yako hapa:
   // apiKey:"", authDomain:"", projectId:"", appId:""
 };
-const PREVIEW_FRACTION = 0.25;           // robo ya video
-const GROUP = { name:"VIDEO ZANGU 🎬🔥✅", online:"8 online", pinned:"KARIBUNI! Video mpya kila siku 😄🤙", avatar:"" /* weka jina la picha mf. "group.jpg" */ };
-/* Watumaji: rangi ya jina, namba, picha (hiari: avatar:"picha.jpg") */
+const GROUP = { name:"VIDEO ZANGU 🎬🔥✅", online:"8 online", pinned:"KARIBUNI! Video mpya kila siku 😄🤙", avatar:"1.jpg" /* picha ya profile ya group (juu) */ };
+/* Watumaji: rangi ya jina, namba, picha ya profile (avatar). Ikikosekana, herufi ya kwanza inaonekana */
 const PEOPLE = [
- {name:"~ NATURE🍂",       phone:"+255 615 381 771", color:"#b5651d", bg:"#3b4a8a"},
- {name:"~ Dee smart 🤓",   phone:"+255 770 967 356", color:"#1d8a4a", bg:"#7a8793"},
- {name:"~ watukibao29",    phone:"+255 617 668 308", color:"#1d8a4a", bg:"#c0623b"},
- {name:"~ Asha",           phone:"+255 742 220 118", color:"#8e44ad", bg:"#d6428c"},
- {name:"~ 🌹",             phone:"+255 703 114 341", color:"#c0392b", bg:"#222"}
+ {name:"~ NATURE🍂",       phone:"+255 615 381 771", color:"#b5651d", bg:"#3b4a8a", avatar:"picha02.jpg"},
+ {name:"~ Dee smart 🤓",   phone:"+255 770 967 356", color:"#1d8a4a", bg:"#7a8793", avatar:"picha03.jpg"},
+ {name:"~ watukibao29",    phone:"+255 617 668 308", color:"#1d8a4a", bg:"#c0623b", avatar:"picha04.jpg"},
+ {name:"~ Asha",           phone:"+255 742 220 118", color:"#8e44ad", bg:"#d6428c", avatar:"picha05.jpg"},
+ {name:"~ 🌹",             phone:"+255 703 114 341", color:"#c0392b", bg:"#222",    avatar:"picha06.jpg"},
+ {name:"~ Zawadi",         phone:"+255 700 000 007", color:"#2f6fb3", bg:"#2f6fb3", avatar:"picha07.jpg"},
+ {name:"~ Baraka",         phone:"+255 700 000 008", color:"#b5651d", bg:"#6d4c41", avatar:"picha08.jpg"},
+ {name:"~ Mwanaisha",      phone:"+255 700 000 009", color:"#d6428c", bg:"#d6428c", avatar:"picha09.jpg"},
+ {name:"~ Kelvin",         phone:"+255 700 000 010", color:"#1d8a4a", bg:"#2e7d6b", avatar:"picha10.jpg"},
+ {name:"~ Neema",          phone:"+255 700 000 011", color:"#8e44ad", bg:"#8e44ad", avatar:"picha11.jpg"},
+ {name:"~ Rajab",          phone:"+255 700 000 012", color:"#c0392b", bg:"#5d6d7e", avatar:"picha12.jpg"}
+];
+/* Makundi 6 yanayoonekana chini ya video (hiari: avatar:"jina.jpg") */
+const GROUPS = [
+ {name:"Dar💗 connection",                       who:"Juma",   msg:"Karibuni wote, tupo hapa 🙌",     time:"13:02", n:12, bg:"#d6428c", ic:"💗"},
+ {name:"Mishangazi",                             who:"Mama",   msg:"Mmeona ile habari ya leo? 😂",   time:"12:48", n:3,  bg:"#c0392b", ic:"😄"},
+ {name:"Wakubwa tu ♥️",                          who:"Baraka", msg:"Habari za asubuhi wakubwa",      time:"12:15", n:27, bg:"#2f6fb3", ic:"♥️"},
+ {name:"Hairuhusiwi chini ya umri miaka 18",     who:"Neema",  msg:"Kumbukeni sheria za group",      time:"11:30", n:0,  bg:"#5d6d7e", ic:"🔒"},
+ {name:"♥️💗Nyama nyama",                        who:"Hamisi", msg:"Tukutane wikendi hii 😋",         time:"Jana",  n:5,  bg:"#e0a339", ic:"💗"},
+ {name:"Moja♥️ndani",                            who:"Mjumbe", msg:"Karibu ujiunge nasi",            time:"Jana",  n:0,  bg:"#8e44ad", ic:"♥️"}
 ];
 const VIDEOS = [
  {file:"video01.mp4",cap:"Video ya kwanza 🔥"},
@@ -166,14 +199,16 @@ const VIDEOS = [
 /* ========================= */
 const $ = id => document.getElementById(id);
 $("gname").textContent=GROUP.name; $("gsub").textContent=GROUP.online; $("pintxt").textContent=GROUP.pinned;
-if(GROUP.avatar){ $("gav").innerHTML=""; $("gav").style.background="url("+GROUP.avatar+") center/cover"; }
+const photo=(src,box)=>{ if(!src) return; const im=new Image(); im.alt=""; im.onload=()=>box.appendChild(im); im.src=src; };
+photo(GROUP.avatar,$("gav"));
 let user=null;
 
 /* Auth */
 const hasFb=!!FIREBASE_CONFIG.apiKey; let auth=null;
 if(hasFb){ firebase.initializeApp(FIREBASE_CONFIG); auth=firebase.auth(); auth.onAuthStateChanged(u=>{user=u;}); }
 let signup=false;
-const showModal=()=>{ $("err").textContent=""; $("modal").classList.add("on"); };
+const LOGIN_PAGE="login.html";
+const showModal=()=>{ location.href=LOGIN_PAGE; };
 $("compose").onclick=()=>{ if(!user) showModal(); };
 $("mx").onclick=()=>$("modal").classList.remove("on");
 $("sw").onclick=()=>{ signup=!signup; $("mt").textContent=$("go").textContent=signup?"Jisajili":"Ingia";
@@ -185,7 +220,7 @@ $("go").onclick=async()=>{
     $("modal").classList.remove("on");
   }catch(x){ $("err").textContent=({"auth/invalid-credential":"Barua pepe au nenosiri si sahihi.","auth/email-already-in-use":"Barua pepe hii tayari imesajiliwa.","auth/weak-password":"Nenosiri liwe na angalau herufi 6.","auth/invalid-email":"Barua pepe si sahihi."})[x.code]||"Imeshindikana. Jaribu tena."; }
 };
-$("menu").onclick=()=>{ if(user && confirm("Toka kwenye akaunti?")) auth.signOut(); else if(!user) showModal(); };
+$("menu").onclick=()=>{ if(user){ if(confirm("Toka kwenye akaunti?")) auth.signOut(); } else showModal(); };
 
 /* Chat */
 const chat=$("chat");
@@ -194,45 +229,59 @@ const clock=i=>{const t=12*60+34+i*6;return String(Math.floor(t/60)).padStart(2,
 const esc=s=>s.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"})[c]);
 chat.insertAdjacentHTML("beforeend",'<div class="chip">'+VIDEOS.length+' ujumbe ambao hujasoma</div>');
 const vids=[];
+const initial=P=>Array.from(P.name.replace(/^~\s*/,"").toUpperCase())[0]||"?";
 VIDEOS.forEach((v,i)=>{
   const P=PEOPLE[i%PEOPLE.length];
   const row=document.createElement("div"); row.className="row";
   const q=v.reply?PEOPLE[v.reply.p]:null;
-  row.innerHTML='<div class="av" style="background-color:'+P.bg+(P.avatar?';background-image:url('+P.avatar+')':'')+'">'+(P.avatar?'':esc(P.name.replace(/^~\s*/,"").charAt(0).toUpperCase()))+'</div>'+
+  row.innerHTML='<div class="av" style="background-color:'+P.bg+'">'+esc(initial(P))+'</div>'+
   '<div class="bubble">'+
    '<div class="hd"><b style="color:'+P.color+'">'+esc(P.name)+'</b><span>'+P.phone+'</span></div>'+
    (q?'<div class="quote" style="border-color:'+q.color+'"><div class="qh"><b>'+esc(q.name.slice(0,14))+'</b><span>'+q.phone+'</span></div>'+esc(v.reply.t)+'</div>':'')+
    '<div class="vid" role="button" tabindex="0" aria-label="Fungua '+v.file+'">'+
     '<video src="'+v.file+'" muted loop playsinline preload="metadata"></video>'+
-    '<div class="lock"><svg viewBox="0 0 24 24"><use href="#i-lock"/></svg>Onyesho</div>'+
-    '<div class="dur"><svg viewBox="0 0 24 24"><use href="#i-vid"/></svg><span>0:00</span></div>'+
-    (v.cap?'':'<div class="vt">'+clock(i)+'</div>')+'<div class="bar"><i></i></div></div>'+
-   (v.cap?'<div class="cap">'+esc(v.cap)+'</div><div class="ct">'+clock(i)+'</div>':'')+
+    '<div class="bar"><i></i></div></div>'+
+   (v.cap?'<div class="cap">'+esc(v.cap)+'</div><div class="ct">'+clock(i)+'</div>':'<div class="ct" style="margin-top:4px;padding-bottom:2px">'+clock(i)+'</div>')+
   '</div>';
-  const box=row.querySelector(".vid"),vd=row.querySelector("video"),dur=row.querySelector(".dur span"),bar=row.querySelector(".bar i");
-  vd.addEventListener("loadedmetadata",()=>{ dur.textContent=fmt(vd.duration*PREVIEW_FRACTION); if(vd.videoWidth>vd.videoHeight) box.style.aspectRatio="16/10"; });
-  vd.addEventListener("timeupdate",()=>{ const lim=vd.duration*PREVIEW_FRACTION; if(vd.currentTime>=lim) vd.currentTime=0; bar.style.width=(vd.currentTime/lim*100)+"%"; });
-  vd.addEventListener("error",()=>{ dur.textContent="haipatikani"; });
-  const open=()=>user?openViewer(i):showModal();
+  photo(P.avatar,row.querySelector(".av"));
+  const box=row.querySelector(".vid"),vd=row.querySelector("video"),bar=row.querySelector(".bar i");
+  vd.addEventListener("loadedmetadata",()=>{ if(vd.videoWidth>vd.videoHeight) box.style.aspectRatio="16/10"; });
+  vd.addEventListener("timeupdate",()=>{ if(vd.duration) bar.style.width=(vd.currentTime/vd.duration*100)+"%"; });
+  const open=()=>openViewer(i);
   box.onclick=open; box.onkeydown=e=>{ if(e.key==="Enter") open(); };
   chat.appendChild(row); vids.push(vd);
 });
-chat.scrollTop=chat.scrollHeight;
+/* Orodha ya makundi chini ya video */
+const gl=document.createElement("div"); gl.className="glist";
+gl.innerHTML='<h3>Makundi mengine</h3>'+GROUPS.map((g,k)=>
+ '<div class="g" role="button" tabindex="0" data-k="'+k+'"><div class="gav" style="background-color:'+g.bg+'">'+esc(g.ic||Array.from(g.name)[0])+'</div>'+
+ '<div class="gb"><div class="g1"><b>'+esc(g.name)+'</b><span'+(g.n?' class="new"':'')+'>'+g.time+'</span></div>'+
+ '<div class="g2"><p><em>'+esc(g.who)+':</em> '+esc(g.msg)+'</p>'+(g.n?'<span class="badge">'+g.n+'</span>':'')+'</div></div></div>').join("");
+chat.appendChild(gl);
+gl.querySelectorAll(".g").forEach(el=>{
+  const g=GROUPS[el.dataset.k]; photo(g.avatar,el.querySelector(".gav"));
+  el.onclick=()=>{ if(!user) showModal(); };
+  el.onkeydown=e=>{ if(e.key==="Enter") el.click(); };
+});
+/* Nafasi ya "mwisho wa video" (juu ya orodha ya makundi) */
+const endPos=()=>Math.max(0,gl.offsetTop-chat.clientHeight+16);
+chat.scrollTop=endPos();
 
 const io=new IntersectionObserver(es=>es.forEach(e=>{ const vd=e.target; if(e.isIntersecting){vd.muted=true;vd.play().catch(()=>{});} else vd.pause(); }),{root:chat,threshold:.4});
 vids.forEach(v=>io.observe(v));
 
 const fab=$("fab");
-const upd=()=>fab.classList.toggle("on",chat.scrollHeight-chat.scrollTop-chat.clientHeight>200);
+const upd=()=>fab.classList.toggle("on",endPos()-chat.scrollTop>200);
 chat.addEventListener("scroll",upd); upd();
-fab.onclick=()=>chat.scrollTo({top:chat.scrollHeight,behavior:"smooth"});
+fab.onclick=()=>chat.scrollTo({top:endPos(),behavior:"smooth"});
 
 /* Viewer */
 const viewer=$("viewer"),player=$("player"),prev=$("prev"),next=$("next"); let cur=0;
 function openViewer(i){
-  if(!user) return showModal();
   cur=i; player.src=VIDEOS[i].file;
-  $("vn").textContent=PEOPLE[i%PEOPLE.length].name.replace(/^~\s*/,""); $("vc").textContent=(i+1)+" kati ya "+VIDEOS.length;
+  const P=PEOPLE[i%PEOPLE.length];
+  $("vn").textContent=P.name.replace(/^~\s*/,""); $("vc").textContent=(i+1)+" kati ya "+VIDEOS.length;
+  const va=$("vav"); va.style.backgroundColor=P.bg; va.textContent=initial(P); photo(P.avatar,va);
   prev.disabled=i===0; next.disabled=i===VIDEOS.length-1;
   viewer.classList.add("on"); vids.forEach(v=>v.pause()); player.play().catch(()=>{});
 }
