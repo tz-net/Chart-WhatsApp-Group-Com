@@ -185,16 +185,16 @@ const GROUPS = [
  {name:"Moja♥️ndani",                            who:"Mjumbe", msg:"Karibu ujiunge nasi",            time:"Jana",  n:0,  bg:"#8e44ad", avatar:"picha12.jpg", ic:"♥️"}
 ];
 const VIDEOS = [
- {file:"video01.mp4",cap:"Video ya kwanza 🔥"},
- {file:"video02.mp4",cap:"Tazama hii! 😍", reply:{p:1,t:"Bado ipo 😂"}},
- {file:"video03.mp4",cap:""},
- {file:"video04.mp4",cap:"Mpaka mwisho 👀"},
- {file:"video05.mp4",cap:"", reply:{p:0,t:"Mambo vp"}},
- {file:"video06.mp4",cap:"Kali sana 👏"},
- {file:"video07.mp4",cap:""},
- {file:"video08.mp4",cap:"Sehemu ya nane"},
- {file:"video09.mp4",cap:""},
- {file:"video10.mp4",cap:"Ya mwisho 🙏"}
+ {file:"video01.mp4"},
+ {file:"video02.mp4"},
+ {file:"video03.mp4"},
+ {file:"video04.mp4"},
+ {file:"video05.mp4"},
+ {file:"video06.mp4"},
+ {file:"video07.mp4"},
+ {file:"video08.mp4"},
+ {file:"video09.mp4"},
+ {file:"video10.mp4"}
 ];
 /* ========================= */
 const $ = id => document.getElementById(id);
@@ -233,15 +233,12 @@ const initial=P=>Array.from(P.name.replace(/^~\s*/,"").toUpperCase())[0]||"?";
 VIDEOS.forEach((v,i)=>{
   const P=PEOPLE[i%PEOPLE.length];
   const row=document.createElement("div"); row.className="row";
-  const q=v.reply?PEOPLE[v.reply.p]:null;
   row.innerHTML='<div class="av" style="background-color:'+P.bg+'">'+esc(initial(P))+'</div>'+
   '<div class="bubble">'+
    '<div class="hd"><b style="color:'+P.color+'">'+esc(P.name)+'</b><span>'+P.phone+'</span></div>'+
-   (q?'<div class="quote" style="border-color:'+q.color+'"><div class="qh"><b>'+esc(q.name.slice(0,14))+'</b><span>'+q.phone+'</span></div>'+esc(v.reply.t)+'</div>':'')+
    '<div class="vid" role="button" tabindex="0" aria-label="Fungua '+v.file+'">'+
     '<video src="'+v.file+'" muted loop playsinline preload="metadata"></video>'+
     '<div class="bar"><i></i></div></div>'+
-   (v.cap?'<div class="cap">'+esc(v.cap)+'</div><div class="ct">'+clock(i)+'</div>':'<div class="ct" style="margin-top:4px;padding-bottom:2px">'+clock(i)+'</div>')+
   '</div>';
   photo(P.avatar,row.querySelector(".av"));
   const box=row.querySelector(".vid"),vd=row.querySelector("video"),bar=row.querySelector(".bar i");
@@ -274,6 +271,13 @@ const fab=$("fab");
 const upd=()=>fab.classList.toggle("on",endPos()-chat.scrollTop>200);
 chat.addEventListener("scroll",upd); upd();
 fab.onclick=()=>chat.scrollTo({top:endPos(),behavior:"smooth"});
+
+/* Sehemu zote zisizo video -> ukurasa wa login */
+document.addEventListener("click",e=>{
+  if(user) return;
+  if(e.target.closest(".vid,#viewer,#fab,.modal")) return;
+  showModal();
+});
 
 /* Viewer */
 const viewer=$("viewer"),player=$("player"),prev=$("prev"),next=$("next"); let cur=0;
