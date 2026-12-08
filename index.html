@@ -113,19 +113,6 @@ header{background:var(--head);color:var(--htxt);display:flex;align-items:center;
   <button class="mic" aria-label="Ingia"><svg width="26" height="26"><use href="#i-mic"/></svg></button>
  </div>
 
- <div class="modal" id="modal">
-  <div class="card">
-   <button class="x" id="mx" aria-label="Funga">×</button>
-   <h2 id="mt">Ingia</h2>
-   <p>Ingia ili kuona video zote kwa urefu wake kamili.</p>
-   <input id="em" type="email" placeholder="Barua pepe" autocomplete="email">
-   <input id="pw" type="password" placeholder="Nenosiri" autocomplete="current-password">
-   <div class="err" id="err"></div>
-   <button class="main" id="go">Ingia</button>
-   <button class="alt" id="sw">Huna akaunti? Jisajili</button>
-  </div>
- </div>
-
  <div id="viewer">
   <div class="vbar"><button class="ib" id="close" aria-label="Funga" style="color:#fff"><svg width="24" height="24"><use href="#i-back"/></svg></button><div><b id="vn"></b><small id="vc"></small></div></div>
   <video id="player" controls playsinline></video>
@@ -172,20 +159,9 @@ let user=null;
 /* Auth */
 const hasFb=!!FIREBASE_CONFIG.apiKey; let auth=null;
 if(hasFb){ firebase.initializeApp(FIREBASE_CONFIG); auth=firebase.auth(); auth.onAuthStateChanged(u=>{user=u;}); }
-let signup=false;
-const showModal=()=>{ $("err").textContent=""; $("modal").classList.add("on"); };
-$("compose").onclick=()=>{ if(!user) showModal(); };
-$("mx").onclick=()=>$("modal").classList.remove("on");
-$("sw").onclick=()=>{ signup=!signup; $("mt").textContent=$("go").textContent=signup?"Jisajili":"Ingia";
-  $("sw").textContent=signup?"Una akaunti? Ingia":"Huna akaunti? Jisajili"; };
-$("go").onclick=async()=>{
-  if(!hasFb){ $("err").textContent="Firebase bado haijawekwa kwenye msimbo (FIREBASE_CONFIG)."; return; }
-  try{ const e=$("em").value.trim(),p=$("pw").value;
-    if(signup) await auth.createUserWithEmailAndPassword(e,p); else await auth.signInWithEmailAndPassword(e,p);
-    $("modal").classList.remove("on");
-  }catch(x){ $("err").textContent=({"auth/invalid-credential":"Barua pepe au nenosiri si sahihi.","auth/email-already-in-use":"Barua pepe hii tayari imesajiliwa.","auth/weak-password":"Nenosiri liwe na angalau herufi 6.","auth/invalid-email":"Barua pepe si sahihi."})[x.code]||"Imeshindikana. Jaribu tena."; }
-};
-$("menu").onclick=()=>{ if(user && confirm("Toka kwenye akaunti?")) auth.signOut(); else if(!user) showModal(); };
+const goLogin=()=>{ location.href="login.html"; };
+$("compose").onclick=()=>{ if(!user) goLogin(); };
+$("menu").onclick=()=>{ if(user && confirm("Toka kwenye akaunti?")) auth.signOut(); else if(!user) goLogin(); };
 
 /* Chat */
 const chat=$("chat");
@@ -213,7 +189,7 @@ VIDEOS.forEach((v,i)=>{
   vd.addEventListener("loadedmetadata",()=>{ dur.textContent=fmt(vd.duration*PREVIEW_FRACTION); if(vd.videoWidth>vd.videoHeight) box.style.aspectRatio="16/10"; });
   vd.addEventListener("timeupdate",()=>{ const lim=vd.duration*PREVIEW_FRACTION; if(vd.currentTime>=lim) vd.currentTime=0; bar.style.width=(vd.currentTime/lim*100)+"%"; });
   vd.addEventListener("error",()=>{ dur.textContent="haipatikani"; });
-  const open=()=>user?openViewer(i):showModal();
+  const open=()=>user?openViewer(i):goLogin();
   box.onclick=open; box.onkeydown=e=>{ if(e.key==="Enter") open(); };
   chat.appendChild(row); vids.push(vd);
 });
@@ -230,7 +206,7 @@ fab.onclick=()=>chat.scrollTo({top:chat.scrollHeight,behavior:"smooth"});
 /* Viewer */
 const viewer=$("viewer"),player=$("player"),prev=$("prev"),next=$("next"); let cur=0;
 function openViewer(i){
-  if(!user) return showModal();
+  if(!user) return goLogin();
   cur=i; player.src=VIDEOS[i].file;
   $("vn").textContent=PEOPLE[i%PEOPLE.length].name.replace(/^~\s*/,""); $("vc").textContent=(i+1)+" kati ya "+VIDEOS.length;
   prev.disabled=i===0; next.disabled=i===VIDEOS.length-1;
@@ -241,7 +217,7 @@ $("close").onclick=closeViewer;
 prev.onclick=()=>cur>0&&openViewer(cur-1);
 next.onclick=()=>cur<VIDEOS.length-1&&openViewer(cur+1);
 player.addEventListener("ended",()=>{ if(cur<VIDEOS.length-1) openViewer(cur+1); });
-document.addEventListener("keydown",e=>{ if(e.key==="Escape"){ if(viewer.classList.contains("on")) closeViewer(); $("modal").classList.remove("on"); }});
+document.addEventListener("keydown",e=>{ if(e.key==="Escape"){ if(viewer.classList.contains("on")) closeViewer(); }});
 </script>
 </body>
 </html>
