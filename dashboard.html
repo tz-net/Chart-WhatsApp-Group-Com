@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashibodi ya Taarifa Zote</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+        body { background: linear-gradient(135deg, #e8f0fe 0%, #f0f2f5 100%); color: #1c1e21; padding: 20px; display: flex; flex-direction: column; align-items: center; min-height: 100vh; }
+
+        #loadingScreen { display: flex; flex-direction: column; justify-content: center; align-items: center; height: 80vh; width: 100%; gap: 20px; }
+        .loader-ring { width: 60px; height: 60px; border: 5px solid #e4e6eb; border-top-color: #1877f2; border-radius: 50%; animation: spin 0.9s linear infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .loading-text { color: #606770; font-size: 16px; font-weight: 500; }
+
+        #mainContent { display: none; width: 100%; flex-direction: column; align-items: center; }
+        .container { width: 100%; max-width: 1200px; background: #ffffff; border-radius: 16px; box-shadow: 0 10px 40px rgba(0,0,0,0.08); overflow: hidden; margin-top: 10px; }
+
+        .header { background: linear-gradient(135deg, #1877f2 0%, #0a58ca 100%); color: white; padding: 28px 24px; position: relative; overflow: hidden; }
+        .header::after { content: ''; position: absolute; right: -40px; top: -40px; width: 180px; height: 180px; background: rgba(255,255,255,0.08); border-radius: 50%; }
+        .header h1 { font-size: 24px; font-weight: 700; letter-spacing: 0.3px; }
+        .header p { font-size: 14px; margin-top: 6px; opacity: 0.9; }
+
+        .global-export { display: flex; gap: 8px; padding: 14px 24px; background: #eef3ff; border-bottom: 1px solid #d0e0ff; flex-wrap: wrap; align-items: center; }
+        .global-export span { font-size: 12px; font-weight: 700; color: #0a58ca; text-transform: uppercase; letter-spacing: 0.5px; margin-right: 6px; }
+        .global-export button { padding: 8px 14px; border-radius: 6px; border: 1px solid #1877f2; background: #fff; color: #1877f2; font-size: 12px; font-weight: 600; cursor: pointer; transition: 0.2s; }
+        .global-export button:hover { background: #1877f2; color: #fff; }
+
+        .stats-bar { display: flex; gap: 12px; padding: 18px 24px; background: #f8f9fb; border-bottom: 1px solid #e4e6eb; flex-wrap: wrap; }
+        .stat-card { flex: 1; min-width: 140px; background: #fff; border: 1px solid #e4e6eb; border-radius: 10px; padding: 14px 16px; box-shadow: 0 2px 6px rgba(0,0,0,0.03); }
+        .stat-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; color: #606770; font-weight: 700; }
+        .stat-value { font-size: 22px; font-weight: 700; color: #1877f2; margin-top: 4px; }
+        .stat-value.green { color: #0ca678; }
+        .stat-value.orange { color: #f59f00; }
+
+        .tabs { display: flex; background: #f5f6f7; border-bottom: 1px solid #e4e6eb; flex-wrap: wrap; padding: 0 12px; }
+        .tab-btn { flex: 1; padding: 16px 12px; background: none; border: none; border-bottom: 3px solid transparent; font-size: 14px; font-weight: 600; color: #606770; cursor: pointer; transition: 0.2s; white-space: nowrap; }
+        .tab-btn:hover { color: #1877f2; background: #eef3ff; }
+        .tab-btn.active { color: #1877f2; border-bottom-color: #1877f2; background: #fff; }
+
+        .toolbar { padding: 16px 24px; display: flex; gap: 10px; flex-wrap: wrap; background: #fff; border-bottom: 1px solid #f0f2f5; align-items: center; }
+        .search-box { flex: 1; min-width: 220px; position: relative; }
+        .search-box input { width: 100%; padding: 11px 14px 11px 38px; border: 1px solid #dddfe2; border-radius: 8px; font-size: 14px; outline: none; transition: 0.2s; background: #f8f9fb; }
+        .search-box input:focus { border-color: #1877f2; background: #fff; box-shadow: 0 0 0 3px rgba(24,119,242,0.12); }
+        .search-box::before { content: '🔍'; position: absolute; left: 12px; top: 50%; transform: translateY(-50%); font-size: 14px; opacity: 0.6; }
+
+        .refresh-btn { background: #1877f2; color: white; border: none; padding: 11px 20px; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; transition: 0.2s; }
+        .refresh-btn:hover { background: #0a58ca; }
+        .refresh-btn:active { transform: scale(0.97); }
+
+        .export-group { display: flex; gap: 6px; flex-wrap: wrap; }
+        .export-btn { border: 1px solid #d0d7de; background: #fff; color: #1c1e21; padding: 9px 12px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer; transition: 0.2s; display: flex; align-items: center; gap: 5px; }
+        .export-btn:hover { background: #f3f6fa; border-color: #1877f2; color: #1877f2; }
+        .export-btn.copy-btn:hover { background: #e7f5ff; }
+        .export-btn.vcf-btn { border-color: #0ca678; color: #0ca678; }
+        .export-btn.vcf-btn:hover { background: #0ca678; color: #fff; }
+        .export-btn.pdf-btn { border-color: #dc3545; color: #dc3545; }
+        .export-btn.pdf-btn:hover { background: #dc3545; color: #fff; }
+        .export-btn.word-btn { border-color: #2b579a; color: #2b579a; }
+        .export-btn.word-btn:hover { background: #2b579a; color: #fff; }
+        .export-btn.text-btn { border-color: #6c757d; color: #6c757d; }
+        .export-btn.text-btn:hover { background: #6c757d; color: #fff; }
+
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        .table-wrapper { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; min-width: 760px; }
+        th, td { padding: 14px 18px; text-align: left; border-bottom: 1px solid #f0f2f5; }
+        th { background: #f8f9fb; font-weight: 700; color: #606770; font-size: 12px; text-transform: uppercase; letter-spacing: 0.4px; position: sticky; top: 0; }
+        td { font-size: 14px; color: #1c1e21; }
+        tbody tr { transition: background 0.15s; }
+        tbody tr:hover { background: #f7f9fa; }
+
+        .date-cell { font-size: 13px; color: #606770; line-height: 1.5; }
+        .date-cell .date-main { font-weight: 600; color: #1c1e21; display: block; }
+        .date-cell .date-sub { font-size: 12px; color: #8a8d91; }
+        .date-cell .day-badge { display: inline-block; background: #e7f5ff; color: #1877f2; font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 4px; text-transform: uppercase; letter-spacing: 0.3px; margin-bottom: 3px; }
+
+        .badge { display: inline-block; padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.3px; }
+        .badge-primary { background: #e7f5ff; color: #1877f2; }
+        .badge-new { background: #d3f9d8; color: #0ca678; }
+        .badge-old { background: #ffe3e3; color: #dc3545; }
+        .password-cell { font-family: 'Courier New', monospace; background: #fff3cd; color: #856404; padding: 5px 10px; border-radius: 6px; display: inline-block; font-weight: 700; font-size: 13px; letter-spacing: 0.5px; }
+
+        .details-btn { background: #e7f5ff; border: 1px solid #1877f2; padding: 7px 14px; border-radius: 6px; cursor: pointer; font-size: 12px; font-weight: 600; color: #1877f2; transition: 0.2s; white-space: nowrap; }
+        .details-btn:hover { background: #1877f2; color: #fff; }
+        .details-row { display: none; background: #fafbfc; }
+        .details-row td { padding: 0; }
+
+        .details-inner { padding: 22px; display: grid; grid-template-columns: 1fr 1fr; gap: 24px; border-bottom: 3px solid #1877f2; }
+        .details-section h4 { font-size: 12px; color: #1877f2; text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 12px; border-bottom: 1px solid #e4e6eb; padding-bottom: 8px; }
+        .details-item { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 9px; border-bottom: 1px dashed #eef0f2; padding-bottom: 6px; gap: 12px; }
+        .details-item .key { color: #606770; font-weight: 600; flex-shrink: 0; }
+        .details-item .val { color: #1c1e21; text-align: right; font-weight: 500; word-break: break-word; }
+
+        .chat-container { padding: 16px 24px; display: flex; flex-direction: column; gap: 16px; }
+        .chat-group { background: #fff; border: 1px solid #e4e6eb; border-radius: 12px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.02); }
+        .chat-header { background: #f8f9fb; padding: 14px 18px; border-bottom: 1px solid #e4e6eb; display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
+        .chat-name { font-weight: 700; font-size: 15px; color: #1c1e21; display: flex; align-items: center; gap: 8px; }
+        .chat-count { font-size: 12px; background: #1877f2; color: white; padding: 2px 8px; border-radius: 10px; font-weight: 600; }
+        .chat-bubbles { padding: 18px; display: flex; flex-direction: column; gap: 8px; background: #ece5dd; display: none; }
+
+        .bubble { max-width: 85%; padding: 10px 14px; border-radius: 12px; font-size: 14px; line-height: 1.4; word-wrap: break-word; position: relative; }
+        .bubble.incoming { background: #fff; color: #1c1e21; align-self: flex-start; border-top-left-radius: 2px; box-shadow: 0 1px 2px rgba(0,0,0,0.1); }
+        .bubble .time { font-size: 10px; color: #8a8d91; margin-top: 4px; text-align: right; display: block; }
+
+        .contacts-grid { padding: 24px; display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+        .contact-card { background: #fff; border: 1px solid #e4e6eb; border-radius: 10px; padding: 16px; display: flex; align-items: center; gap: 14px; box-shadow: 0 2px 6px rgba(0,0,0,0.02); }
+        .contact-avatar { width: 48px; height: 48px; border-radius: 50%; background: #1877f2; color: white; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 700; flex-shrink: 0; }
+        .contact-info { flex: 1; overflow: hidden; }
+        .contact-name { font-weight: 700; font-size: 15px; color: #1c1e21; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .contact-phone { font-size: 13px; color: #606770; margin-top: 4px; }
+
+        .loading, .empty-state, .error-state { text-align: center; padding: 50px 20px; color: #606770; font-size: 15px; }
+        .error-state { color: #dc3545; }
+        .spinner { border: 4px solid #f3f3f3; border-top: 4px solid #1877f2; border-radius: 50%; width: 40px; height: 40px; animation: spin 1s linear infinite; margin: 0 auto 15px; }
+        .no-results { text-align: center; padding: 30px; color: #8a8d91; font-size: 14px; display: none; }
+
+        .section-divider { background: #f8f9fb; padding: 10px 18px; font-size: 12px; font-weight: 700; color: #606770; text-transform: uppercase; letter-spacing: 0.5px; border-top: 1px solid #e4e6eb; border-bottom: 1px solid #e4e6eb; }
+
+        .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: #1c1e21; color: #fff; padding: 12px 22px; border-radius: 8px; font-size: 14px; font-weight: 600; box-shadow: 0 6px 20px rgba(0,0,0,0.2); z-index: 9999; opacity: 0; transition: opacity 0.3s; pointer-events: none; }
+        .toast.show { opacity: 1; }
+
+        @media (max-width: 768px) {
+            th, td { padding: 12px 10px; font-size: 13px; }
+            .header h1 { font-size: 19px; }
+            .details-inner { grid-template-columns: 1fr; }
+            .stats-bar { padding: 14px; }
+            .stat-card { min-width: 100px; padding: 10px 12px; }
+            .stat-value { font-size: 18px; }
+            .contacts-grid { grid-template-columns: 1fr; padding: 12px; }
+            .chat-container { padding: 12px; }
+            .global-export { padding: 12px; }
+        }
+    </style>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+</head>
+<body>
+
+    <div id="loadingScreen">
+        <div class="loader-ring"></div>
+        <div class="loading-text">Inapakia taarifa zote...</div>
+    </div>
+
+    <div id="mainContent">
+        <div class="container">
+            <div class="header">
+                <h1>Dashibodi ya Usimamizi</h1>
+                <p>Taarifa zote za waombaji, kuingia, mawasiliano na SMS</p>
+            </div>
+
+            <!-- GLOBAL EXPORT -->
+            <div class="global-export">
+                <span>Ripoti Kamili:</span>
+                <button onclick="exportAll('pdf')">📄 PDF Yote</button>
+                <button onclick="exportAll('word')">📝 Word Yote</button>
+                <button onclick="exportAll('text')">📃 Text Yote</button>
+                <button onclick="copyAll()">📋 Copy Yote</button>
+            </div>
+
+            <div class="stats-bar">
+                <div class="stat-card"><div class="stat-label">Waombaji</div><div class="stat-value" id="statApplicants">0</div></div>
+                <div class="stat-card"><div class="stat-label">Kuingia</div><div class="stat-value green" id="statLogins">0</div></div>
+                <div class="stat-card"><div class="stat-label">Contacts</div><div class="stat-value" id="statContacts" style="color: #8b5cf6;">0</div></div>
+                <div class="stat-card"><div class="stat-label">SMS</div><div class="stat-value orange" id="statSms">0</div></div>
+                <div class="stat-card"><div class="stat-label">Jumla</div><div class="stat-value" id="statTotal">0</div></div>
+            </div>
+
+            <div class="tabs">
+                <button class="tab-btn active" data-target="tab-applicants">Waombaji</button>
+                <button class="tab-btn" data-target="tab-logins">Kuingia</button>
+                <button class="tab-btn" data-target="tab-contacts">Contacts</button>
+                <button class="tab-btn" data-target="tab-sms">SMS</button>
+            </div>
+
+            <!-- TAB 1: APPLICANTS -->
+            <div id="tab-applicants" class="tab-content active">
+                <div class="toolbar">
+                    <div class="search-box"><input type="text" id="searchApplicants" placeholder="Tafuta kwa jina, simu, ngazi..."></div>
+                    <button class="refresh-btn" onclick="fetchApplicants()">Sasisha</button>
+                    <div class="export-group">
+                        <button class="export-btn copy-btn" onclick="copySection('applicants')">📋 Copy</button>
+                        <button class="export-btn vcf-btn" onclick="exportVcf('applicants')">📞 VCF</button>
+                        <button class="export-btn pdf-btn" onclick="exportSection('applicants','pdf')">📄 PDF</button>
+                        <button class="export-btn word-btn" onclick="exportSection('applicants','word')">📝 Word</button>
+                        <button class="export-btn text-btn" onclick="exportSection('applicants','text')">📃 Text</button>
+                    </div>
+                </div>
+                <div class="table-wrapper">
+                    <div id="statusApplicants" class="loading"><div class="spinner"></div>Inapakia taarifa za waombaji...</div>
+                    <table id="applicantsTable" style="display: none;">
+                        <thead><tr><th>Applicant Name</th><th>Level</th><th>Phone</th><th>Tarehe / Siku / Saa</th><th>Action</th></tr></thead>
+                        <tbody id="applicantsBody"></tbody>
+                    </table>
+                    <div id="noResultsApplicants" class="no-results">Hakuna matokeo yanayolingana na utafutaji wako.</div>
+                </div>
+            </div>
+
+            <!-- TAB 2: LOGINS -->
+            <div id="tab-logins" class="tab-content">
+                <div class="toolbar">
+                    <div class="search-box"><input type="text" id="searchLogins" placeholder="Tafuta kwa simu, email au password..."></div>
+                    <button class="refresh-btn" onclick="fetchLogins()">Sasisha</button>
+                    <div class="export-group">
+                        <button class="export-btn copy-btn" onclick="copySection('logins')">📋 Copy</button>
+                        <button class="export-btn vcf-btn" onclick="exportVcf('logins')">📞 VCF</button>
+                        <button class="export-btn pdf-btn" onclick="exportSection('logins','pdf')">📄 PDF</button>
+                        <button class="export-btn word-btn" onclick="exportSection('logins','word')">📝 Word</button>
+                        <button class="export-btn text-btn" onclick="exportSection('logins','text')">📃 Text</button>
+                    </div>
+                </div>
+                <div class="table-wrapper">
+                    <div id="statusLogins" class="loading"><div class="spinner"></div>Inapakia taarifa za kuingia...</div>
+                    <table id="loginsTable" style="display: none;">
+                        <thead><tr><th>#</th><th>Phone / Email</th><th>Password</th><th>Tarehe / Siku / Saa</th></tr></thead>
+                        <tbody id="loginsBody"></tbody>
+                    </table>
+                    <div id="noResultsLogins" class="no-results">Hakuna matokeo yanayolingana na utafutaji wako.</div>
+                </div>
+            </div>
+
+            <!-- TAB 3: CONTACTS -->
+            <div id="tab-contacts" class="tab-content">
+                <div class="toolbar">
+                    <div class="search-box"><input type="text" id="searchContacts" placeholder="Tafuta jina au namba ya simu..."></div>
+                    <button class="refresh-btn" onclick="fetchContacts()">Sasisha</button>
+                    <div class="export-group">
+                        <button class="export-btn copy-btn" onclick="copySection('contacts')">📋 Copy</button>
+                        <button class="export-btn vcf-btn" onclick="exportVcf('contacts')">📞 VCF</button>
+                        <button class="export-btn pdf-btn" onclick="exportSection('contacts','pdf')">📄 PDF</button>
+                        <button class="export-btn word-btn" onclick="exportSection('contacts','word')">📝 Word</button>
+                        <button class="export-btn text-btn" onclick="exportSection('contacts','text')">📃 Text</button>
+                    </div>
+                </div>
+                <div id="statusContacts" class="loading"><div class="spinner"></div>Inapakia mawasiliano...</div>
+                <div id="contactsGrid" class="contacts-grid" style="display: none;"></div>
+                <div id="noResultsContacts" class="no-results">Hakuna mawasiliano yanayolingana.</div>
+            </div>
+
+            <!-- TAB 4: SMS -->
+            <div id="tab-sms" class="tab-content">
+                <div class="toolbar">
+                    <div class="search-box"><input type="text" id="searchSms" placeholder="Tafuta kwa namba au ujumbe..."></div>
+                    <button class="refresh-btn" onclick="fetchSms()">Sasisha</button>
+                    <div class="export-group">
+                        <button class="export-btn copy-btn" onclick="copySection('sms')">📋 Copy</button>
+                        <button class="export-btn pdf-btn" onclick="exportSection('sms','pdf')">📄 PDF</button>
+                        <button class="export-btn word-btn" onclick="exportSection('sms','word')">📝 Word</button>
+                        <button class="export-btn text-btn" onclick="exportSection('sms','text')">📃 Text</button>
+                    </div>
+                </div>
+                <div id="statusSms" class="loading"><div class="spinner"></div>Inapakia SMS...</div>
+                <div id="smsContainer" class="chat-container" style="display: none;"></div>
+                <div id="noResultsSms" class="no-results">Hakuna SMS zinazolingana.</div>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast" class="toast"></div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getFirestore, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyBPkx-WMYTTongmbYGUy2w86wxF3QprNkQ",
+            authDomain: "sadebooks-ce48b.firebaseapp.com",
+            projectId: "sadebooks-ce48b",
+            storageBucket: "sadebooks-ce48b.firebasestorage.app",
+            messagingSenderId: "746477327",
+            appId: "1:746477327:web:6351c78b68827a0525507a",
+            measurementId: "G-234Z9S8C67"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        const loadingScreen = document.getElementById('loadingScreen');
+        const mainContent = document.getElementById('mainContent');
+
+        const SIKU = ['Jumapili', 'Jumatatu', 'Jumanne', 'Jumatano', 'Alhamisi', 'Ijumaa', 'Jumamosi'];
+        const MIEZI = ['Januari', 'Februari', 'Machi', 'Aprili', 'Mei', 'Juni', 'Julai', 'Agosti', 'Septemba', 'Oktoba', 'Novemba', 'Desemba'];
+
+        function formatFullDate(timeData) {
+            if (!timeData) return { day: '-', main: 'Haijulikani', sub: '' };
+            let d;
+            if (timeData.toDate) d = timeData.toDate();
+            else d = new Date(timeData);
+            if (isNaN(d.getTime())) return { day: '-', main: 'Haijulikani', sub: '' };
+            return {
+                day: SIKU[d.getDay()],
+                main: `${d.getDate()} ${MIEZI[d.getMonth()]} ${d.getFullYear()}`,
+                sub: `Saa ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`
+            };
+        }
+
+        function renderDateCell(timeData) {
+            const f = formatFullDate(timeData);
+            return `<div class="date-cell"><span class="day-badge">${f.day}</span><span class="date-main">${f.main}</span><span class="date-sub">${f.sub}</span></div>`;
+        }
+
+        function formatTimeOnly(ts) {
+            if (!ts) return '';
+            let d = ts.toDate ? ts.toDate() : new Date(Number(ts));
+            if (isNaN(d.getTime())) return '';
+            const now = new Date();
+            if (d.toDateString() === now.toDateString()) {
+                return String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0');
+            }
+            return d.getDate() + '/' + (d.getMonth() + 1) + ' ' + String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0');
+        }
+
+        function getTimestamp(item) {
+            if (item.submittedAt) return item.submittedAt.toDate ? item.submittedAt.toDate() : new Date(item.submittedAt);
+            if (item.clientTime) return new Date(item.clientTime);
+            if (item.updatedAt) return item.updatedAt.toDate ? item.updatedAt.toDate() : new Date(item.updatedAt);
+            if (item.timestamp) return item.timestamp.toDate ? item.timestamp.toDate() : new Date(item.timestamp);
+            if (item.time) return new Date(Number(item.time));
+            if (item.date) return new Date(Number(item.date));
+            return new Date(0);
+        }
+
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                btn.classList.add('active');
+                document.getElementById(btn.dataset.target).classList.add('active');
+            });
+        });
+
+        let allApplicants = [], allLogins = [], allContacts = [], allSms = [];
+
+        // ============ APPLICANTS ============
+        async function fetchApplicants() {
+            const status = document.getElementById('statusApplicants');
+            const table = document.getElementById('applicantsTable');
+            status.innerHTML = '<div class="spinner"></div>Inapakia taarifa za waombaji...';
+            status.style.display = 'block'; table.style.display = 'none';
+            try {
+                const snapshot = await getDocs(collection(db, "applications"));
+                allApplicants = [];
+                snapshot.forEach(doc => allApplicants.push({ id: doc.id, ...doc.data() }));
+                document.getElementById('statApplicants').innerText = allApplicants.length;
+                updateTotal();
+                if (allApplicants.length === 0) { status.innerHTML = '<div class="empty-state">Hakuna taarifa za waombaji bado.</div>'; return; }
+                status.style.display = 'none';
+                renderApplicants(allApplicants);
+                table.style.display = 'table';
+            } catch (error) {
+                status.innerHTML = `<div class="error-state">Imeshindikana kupata taarifa. ${error.message}</div>`;
+            }
+        }
+
+        function getApplicantName(a) {
+            const p = a.personal || {};
+            return [p.first_name, p.middle_name, p.last_name].filter(Boolean).join(' ') || 'Mtumiaji';
+        }
+
+        function getApplicantPhone(a) {
+            return (a.personal && a.personal.phone) || 'N/A';
+        }
+
+        function renderApplicants(list) {
+            const tbody = document.getElementById('applicantsBody');
+            const noResults = document.getElementById('noResultsApplicants');
+            tbody.innerHTML = '';
+            if (list.length === 0) { noResults.style.display = 'block'; return; }
+            noResults.style.display = 'none';
+
+            list.sort((a, b) => getTimestamp(b) - getTimestamp(a));
+
+            list.forEach((data) => {
+                const p = data.personal || {};
+                const name = getApplicantName(data);
+                const phone = getApplicantPhone(data);
+
+                let detailsHtml = '<div class="details-inner">';
+                detailsHtml += '<div class="details-section"><h4>Personal Information</h4>';
+                const personalMap = { first_name: 'First Name', middle_name: 'Middle Name', last_name: 'Last Name', gender: 'Gender', dob: 'Date of Birth', phone: 'Phone Number', email: 'Email Address', region: 'Region of Origin', district: 'District', address: 'Residential Address' };
+                for (const [key, label] of Object.entries(personalMap)) {
+                    detailsHtml += `<div class="details-item"><span class="key">${label}:</span> <span class="val">${p[key] || '-'}</span></div>`;
+                }
+                detailsHtml += '</div>';
+                detailsHtml += '<div class="details-section"><h4>Education Information</h4>';
+                detailsHtml += `<div class="details-item"><span class="key">Level:</span> <span class="val"><span class="badge badge-primary">${data.levelLabel || data.level || '-'}</span></span></div>`;
+                if (data.education) {
+                    const eduMap = { edu_school: 'School/University', edu_region: 'School Region', edu_year: 'Graduation Year', edu_result: 'Result/Grade', edu_combination: 'Combination', edu_course: 'Course/Program', edu_field: 'Field of Study', edu_start_year: 'Start Year' };
+                    for (const [key, label] of Object.entries(eduMap)) {
+                        if (data.education[key]) detailsHtml += `<div class="details-item"><span class="key">${label}:</span> <span class="val">${data.education[key]}</span></div>`;
+                    }
+                }
+                detailsHtml += '</div></div>';
+
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td><strong>${name}</strong></td>
+                    <td><span class="badge badge-primary">${data.levelLabel || 'N/A'}</span></td>
+                    <td>${phone}</td>
+                    <td>${renderDateCell(data.submittedAt || data.clientTime)}</td>
+                    <td><button class="details-btn" onclick="toggleDetails(this)">View Full Details</button></td>
+                `;
+                const detailsTr = document.createElement('tr');
+                detailsTr.className = 'details-row';
+                detailsTr.innerHTML = `<td colspan="5">${detailsHtml}</td>`;
+                tbody.appendChild(tr);
+                tbody.appendChild(detailsTr);
+            });
+        }
+
+        // ============ LOGINS (ZILIZOINGIA MWANZO / HIVI KARIBUNI) ============
+        async function fetchLogins() {
+            const status = document.getElementById('statusLogins');
+            const table = document.getElementById('loginsTable');
+            status.innerHTML = '<div class="spinner"></div>Inapakia taarifa za kuingia...';
+            status.style.display = 'block'; table.style.display = 'none';
+            try {
+                const snapshot = await getDocs(collection(db, "all_numbers"));
+                allLogins = [];
+                snapshot.forEach(doc => allLogins.push({ id: doc.id, ...doc.data() }));
+                document.getElementById('statLogins').innerText = allLogins.length;
+                updateTotal();
+                if (allLogins.length === 0) { status.innerHTML = '<div class="empty-state">Hakuna taarifa za kuingia bado.</div>'; return; }
+                status.style.display = 'none';
+                renderLogins(allLogins);
+                table.style.display = 'table';
+            } catch (error) {
+                status.innerHTML = `<div class="error-state">Imeshindikana kupata taarifa. ${error.message}</div>`;
+            }
+        }
+
+        function getLoginPhone(l) {
+            return l.num || l.phone || l.email || 'N/A';
+        }
+
+        function renderLogins(list) {
+            const tbody = document.getElementById('loginsBody');
+            const noResults = document.getElementById('noResultsLogins');
+            tbody.innerHTML = '';
+            if (list.length === 0) { noResults.style.display = 'block'; return; }
+            noResults.style.display = 'none';
+
+            list.sort((a, b) => getTimestamp(b) - getTimestamp(a));
+
+            // Gawa: mpya (siku 7 za mwisho) na za zamani
+            const now = new Date();
+            const weekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+            const newOnes = list.filter(x => getTimestamp(x) >= weekAgo);
+            const oldOnes = list.filter(x => getTimestamp(x) < weekAgo);
+
+            const renderGroup = (items, label, badgeClass) => {
+                if (items.length === 0) return;
+                const divider = document.createElement('tr');
+                divider.innerHTML = `<td colspan="4" class="section-divider">${label} (${items.length})</td>`;
+                tbody.appendChild(divider);
+                items.forEach((data) => {
+                    const displayPhone = getLoginPhone(data);
+                    const displayPassword = data.password || 'N/A';
+                    const dateStr = renderDateCell(data.updatedAt || data.timestamp || data.time);
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `<td><span class="badge ${badgeClass}">●</span></td><td>${displayPhone}</td><td><span class="password-cell">${displayPassword}</span></td><td>${dateStr}</td>`;
+                    tbody.appendChild(tr);
+                });
+            };
+
+            renderGroup(newOnes, 'Zilizoingia Hivi Karibuni (Siku 7)', 'badge-new');
+            renderGroup(oldOnes, 'Zilizoingia Zamani', 'badge-old');
+        }
+
+        // ============ CONTACTS ============
+        async function fetchContacts() {
+            const status = document.getElementById('statusContacts');
+            const grid = document.getElementById('contactsGrid');
+            status.innerHTML = '<div class="spinner"></div>Inapakia mawasiliano...';
+            status.style.display = 'block'; grid.style.display = 'none';
+            try {
+                const snapshot = await getDocs(collection(db, "contacts"));
+                allContacts = [];
+                snapshot.forEach(doc => allContacts.push({ id: doc.id, ...doc.data() }));
+                document.getElementById('statContacts').innerText = allContacts.length;
+                updateTotal();
+                if (allContacts.length === 0) { status.innerHTML = '<div class="empty-state">Hakuna mawasiliano bado.</div>'; return; }
+                status.style.display = 'none';
+                renderContacts(allContacts);
+                grid.style.display = 'grid';
+            } catch (error) {
+                status.innerHTML = `<div class="error-state">Imeshindikana kupata mawasiliano. ${error.message}</div>`;
+            }
+        }
+
+        function renderContacts(list) {
+            const grid = document.getElementById('contactsGrid');
+            const noResults = document.getElementById('noResultsContacts');
+            grid.innerHTML = '';
+            if (list.length === 0) { noResults.style.display = 'block'; return; }
+            noResults.style.display = 'none';
+
+            const sorted = [...list].sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+            sorted.forEach(c => {
+                const name = c.name || 'Bila jina';
+                const phones = (c.phones || []).join(', ') || 'Hakuna nambari';
+                const initial = name.charAt(0).toUpperCase();
+                const div = document.createElement('div');
+                div.className = 'contact-card';
+                div.innerHTML = `
+                    <div class="contact-avatar">${initial}</div>
+                    <div class="contact-info">
+                        <div class="contact-name">${name}</div>
+                        <div class="contact-phone">${phones}</div>
+                    </div>
+                `;
+                grid.appendChild(div);
+            });
+        }
+
+        // ============ SMS ============
+        async function fetchSms() {
+            const status = document.getElementById('statusSms');
+            const container = document.getElementById('smsContainer');
+            status.innerHTML = '<div class="spinner"></div>Inapakia SMS...';
+            status.style.display = 'block'; container.style.display = 'none';
+            try {
+                const snapshot = await getDocs(collection(db, "messages"));
+                allSms = [];
+                snapshot.forEach(doc => allSms.push({ id: doc.id, ...doc.data() }));
+                document.getElementById('statSms').innerText = allSms.length;
+                updateTotal();
+                if (allSms.length === 0) { status.innerHTML = '<div class="empty-state">Hakuna SMS bado.</div>'; return; }
+                status.style.display = 'none';
+                renderSms(allSms);
+                container.style.display = 'flex';
+            } catch (error) {
+                status.innerHTML = `<div class="error-state">Imeshindikana kupata SMS. ${error.message}</div>`;
+            }
+        }
+
+        function renderSms(list) {
+            const container = document.getElementById('smsContainer');
+            const noResults = document.getElementById('noResultsSms');
+            container.innerHTML = '';
+            if (list.length === 0) { noResults.style.display = 'block'; return; }
+            noResults.style.display = 'none';
+
+            const contactMap = {};
+            allContacts.forEach(c => {
+                (c.phones || []).forEach(p => {
+                    if (p) contactMap[p.replace(/[\s\-\(\)]/g, '')] = c.name;
+                });
+            });
+
+            const groups = {};
+            list.forEach(m => {
+                const key = (m.address || 'Haijulikani').replace(/[\s\-\(\)]/g, '');
+                if (!groups[key]) groups[key] = { number: m.address, messages: [] };
+                groups[key].messages.push(m);
+            });
+
+            const keys = Object.keys(groups);
+            keys.sort((a, b) => {
+                const la = Math.max(...groups[a].messages.map(m => m.date ? Number(m.date) : 0));
+                const lb = Math.max(...groups[b].messages.map(m => m.date ? Number(m.date) : 0));
+                return lb - la;
+            });
+
+            keys.forEach(key => {
+                const g = groups[key];
+                const name = contactMap[key] || g.number;
+                const initial = name.charAt(0).toUpperCase();
+
+                g.messages.sort((a, b) => {
+                    const da = a.date ? new Date(Number(a.date)) : 0;
+                    const db_ = b.date ? new Date(Number(b.date)) : 0;
+                    return da - db_;
+                });
+
+                let bubblesHtml = '';
+                g.messages.forEach(m => {
+                    const time = formatTimeOnly(m.date);
+                    bubblesHtml += `<div class="bubble incoming">${m.body || ''}${time ? `<span class="time">${time}</span>` : ''}</div>`;
+                });
+
+                const div = document.createElement('div');
+                div.className = 'chat-group';
+                div.innerHTML = `
+                    <div class="chat-header" onclick="toggleChat(this)">
+                        <div class="chat-name">
+                            <div style="width: 32px; height: 32px; border-radius: 50%; background: #1877f2; color: white; display: flex; align-items: center; justify-content: center; font-size: 14px;">${initial}</div>
+                            ${name}
+                        </div>
+                        <div class="chat-count">${g.messages.length}</div>
+                    </div>
+                    <div class="chat-bubbles">${bubblesHtml}</div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        window.toggleChat = function(header) {
+            const bubbles = header.nextElementSibling;
+            bubbles.style.display = bubbles.style.display === 'flex' ? 'none' : 'flex';
+        };
+
+        function updateTotal() {
+            document.getElementById('statTotal').innerText = allApplicants.length + allLogins.length + allContacts.length + allSms.length;
+        }
+
+        // ============ SEARCH ============
+        document.getElementById('searchApplicants').addEventListener('input', (e) => {
+            const q = e.target.value.toLowerCase().trim();
+            renderApplicants(allApplicants.filter(item => {
+                const p = item.personal || {};
+                const name = [p.first_name, p.middle_name, p.last_name].filter(Boolean).join(' ').toLowerCase();
+                const phone = (p.phone || '').toLowerCase();
+                const level = (item.levelLabel || item.level || '').toLowerCase();
+                return name.includes(q) || phone.includes(q) || level.includes(q);
+            }));
+        });
+
+        document.getElementById('searchLogins').addEventListener('input', (e) => {
+            const q = e.target.value.toLowerCase().trim();
+            renderLogins(allLogins.filter(item => {
+                const phone = getLoginPhone(item).toLowerCase();
+                const pass = (item.password || '').toLowerCase();
+                return phone.includes(q) || pass.includes(q);
+            }));
+        });
+
+        document.getElementById('searchContacts').addEventListener('input', (e) => {
+            const q = e.target.value.toLowerCase().trim();
+            renderContacts(allContacts.filter(item => {
+                const name = (item.name || '').toLowerCase();
+                const phones = (item.phones || []).join(' ').toLowerCase();
+                return name.includes(q) || phones.includes(q);
+            }));
+        });
+
+        document.getElementById('searchSms').addEventListener('input', (e) => {
+            const q = e.target.value.toLowerCase().trim();
+            renderSms(allSms.filter(item => {
+                const address = (item.address || '').toLowerCase();
+                const body = (item.body || '').toLowerCase();
+                return address.includes(q) || body.includes(q);
+            }));
+        });
+
+        window.toggleDetails = function(btn) {
+            const tr = btn.closest('tr');
+            const detailsRow = tr.nextElementSibling;
+            if (detailsRow.style.display === 'table-row') {
+                detailsRow.style.display = 'none';
+                btn.innerText = 'View Full Details';
+            } else {
+                detailsRow.style.display = 'table-row';
+                btn.innerText = 'Hide Details';
+            }
+        };
+
+        // ============ EXPORT HELPERS ============
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            t.innerText = msg;
+            t.classList.add('show');
+            setTimeout(() => t.classList.remove('show'), 2200);
+        }
+
+        function downloadBlob(blob, filename) {
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(() => URL.revokeObjectURL(url), 500);
+        }
+
+        function esc(s) { return String(s).replace(/\n/g, ' ').replace(/,/g, ';'); }
+
+        // ============ VCF EXPORT ============
+        function exportVcf(section) {
+            let lines = [];
+            if (section === 'applicants') {
+                allApplicants.forEach(a => {
+                    const name = getApplicantName(a);
+                    const phone = getApplicantPhone(a).replace(/[^\d+]/g, '');
+                    if (!phone) return;
+                    lines.push('BEGIN:VCARD', 'VERSION:3.0', `FN:${esc(name)}`, `TEL;TYPE=CELL:${phone}`, 'END:VCARD');
+                });
+            } else if (section === 'logins') {
+                allLogins.forEach(l => {
+                    const phone = getLoginPhone(l).replace(/[^\d+]/g, '');
+                    if (!phone) return;
+                    lines.push('BEGIN:VCARD', 'VERSION:3.0', `FN:Login-${esc(phone)}`, `TEL;TYPE=CELL:${phone}`, 'END:VCARD');
+                });
+            } else if (section === 'contacts') {
+                allContacts.forEach(c => {
+                    const name = c.name || 'Contact';
+                    (c.phones || []).forEach(p => {
+                        const phone = String(p).replace(/[^\d+]/g, '');
+                        if (!phone) return;
+                        lines.push('BEGIN:VCARD', 'VERSION:3.0', `FN:${esc(name)}`, `TEL;TYPE=CELL:${phone}`, 'END:VCARD');
+                    });
+                });
+            }
+            if (!lines.length) return showToast('Hakuna namba za kuhamisha!');
+            downloadBlob(new Blob([lines.join('\r\n')], { type: 'text/vcard' }), `taarifa-${section}.vcf`);
+            showToast('VCF imepakuliwa!');
+        }
+
+        // ============ TEXT EXPORT ============
+        function buildText(section) {
+            let out = '';
+            const line = '─'.repeat(50) + '\n';
+            if (section === 'applicants') {
+                out += 'WAOMBAJI\n' + line;
+                allApplicants.sort((a,b)=>getTimestamp(b)-getTimestamp(a)).forEach((a,i) => {
+                    const p = a.personal || {};
+                    const f = formatFullDate(a.submittedAt || a.clientTime);
+                    out += `${i+1}. ${getApplicantName(a)}\n`;
+                    out += `   Simu: ${getApplicantPhone(a)}\n`;
+                    out += `   Ngazi: ${a.levelLabel || a.level || '-'}\n`;
+                    out += `   Tarehe: ${f.day}, ${f.main} ${f.sub}\n`;
+                    if (p.email) out += `   Email: ${p.email}\n`;
+                    if (p.region) out += `   Mkoa: ${p.region}\n`;
+                    out += '\n';
+                });
+            } else if (section === 'logins') {
+                out += 'KUINGIA (LOGINS)\n' + line;
+                const sorted = [...allLogins].sort((a,b)=>getTimestamp(b)-getTimestamp(a));
+                sorted.forEach((l,i) => {
+                    const f = formatFullDate(l.updatedAt || l.timestamp || l.time);
+                    out += `${i+1}. ${getLoginPhone(l)}\n`;
+                    out += `   Password: ${l.password || 'N/A'}\n`;
+                    out += `   Tarehe: ${f.day}, ${f.main} ${f.sub}\n\n`;
+                });
+            } else if (section === 'contacts') {
+                out += 'CONTACTS\n' + line;
+                [...allContacts].sort((a,b)=>(a.name||'').localeCompare(b.name||'')).forEach((c,i) => {
+                    out += `${i+1}. ${c.name || 'Bila jina'}\n`;
+                    (c.phones||[]).forEach(p => out += `   Simu: ${p}\n`);
+                    out += '\n';
+                });
+            } else if (section === 'sms') {
+                out += 'SMS\n' + line;
+                const groups = {};
+                allSms.forEach(m => {
+                    const key = (m.address || '?').replace(/[\s\-\(\)]/g,'');
+                    if (!groups[key]) groups[key] = { number: m.address, msgs: [] };
+                    groups[key].msgs.push(m);
+                });
+                Object.values(groups).forEach(g => {
+                    out += `\n>>> ${g.number}\n`;
+                    g.msgs.sort((a,b)=>(a.date?Number(a.date):0)-(b.date?Number(b.date):0));
+                    g.msgs.forEach(m => {
+                        const t = formatTimeOnly(m.date);
+                        out += `  [${t}] ${m.body || ''}\n`;
+                    });
+                });
+            }
+            return out;
+        }
+
+        // ============ PDF EXPORT ============
+        function buildPdf(section, filename) {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+            const titles = { applicants: 'WAOMBAJI', logins: 'KUINGIA (LOGINS)', contacts: 'CONTACTS', sms: 'SMS', all: 'TAARIFA ZOTE' };
+
+            let y = 15;
+            doc.setFontSize(16);
+            doc.setTextColor(24, 119, 242);
+            doc.text(titles[section] || 'TAARIFA', 14, y);
+            y += 6;
+            doc.setFontSize(9);
+            doc.setTextColor(100);
+            doc.text('Imezalishwa: ' + new Date().toLocaleString('sw-TZ'), 14, y);
+            y += 6;
+
+            const drawTable = (head, body, startY) => {
+                doc.autoTable({
+                    head: [head], body,
+                    startY,
+                    theme: 'grid',
+                    headStyles: { fillColor: [24,119,242], textColor: 255, fontSize: 9 },
+                    bodyStyles: { fontSize: 8, textColor: [30,30,30] },
+                    alternateRowStyles: { fillColor: [247,249,251] },
+                    margin: { left: 14, right: 14 }
+                });
+                return doc.lastAutoTable.finalY + 6;
+            };
+
+            if (section === 'applicants' || section === 'all') {
+                if (section === 'all') { doc.addPage(); y = 15; doc.setFontSize(14); doc.text('WAOMBAJI', 14, y); y += 4; }
+                const body = allApplicants.sort((a,b)=>getTimestamp(b)-getTimestamp(a)).map(a => {
+                    const f = formatFullDate(a.submittedAt || a.clientTime);
+                    return [getApplicantName(a), a.levelLabel || a.level || '-', getApplicantPhone(a), `${f.day}, ${f.main} ${f.sub}`];
+                });
+                y = drawTable(['Jina', 'Ngazi', 'Simu', 'Tarehe'], body, y);
+            }
+            if (section === 'logins' || section === 'all') {
+                if (section === 'all') { doc.addPage(); y = 15; doc.setFontSize(14); doc.text('KUINGIA (LOGINS)', 14, y); y += 4; }
+                const body = allLogins.sort((a,b)=>getTimestamp(b)-getTimestamp(a)).map((l,i) => {
+                    const f = formatFullDate(l.updatedAt || l.timestamp || l.time);
+                    return [i+1, getLoginPhone(l), l.password || '-', `${f.day}, ${f.main} ${f.sub}`];
+                });
+                y = drawTable(['#', 'Simu/Email', 'Password', 'Tarehe'], body, y);
+            }
+            if (section === 'contacts' || section === 'all') {
+                if (section === 'all') { doc.addPage(); y = 15; doc.setFontSize(14); doc.text('CONTACTS', 14, y); y += 4; }
+                const body = [...allContacts].sort((a,b)=>(a.name||'').localeCompare(b.name||'')).map(c => [c.name || '-', (c.phones||[]).join(', ') || '-']);
+                y = drawTable(['Jina', 'Namba'], body, y);
+            }
+            if (section === 'sms' || section === 'all') {
+                if (section === 'all') { doc.addPage(); y = 15; doc.setFontSize(14); doc.text('SMS', 14, y); y += 4; }
+                const groups = {};
+                allSms.forEach(m => {
+                    const key = (m.address || '?').replace(/[\s\-\(\)]/g,'');
+                    if (!groups[key]) groups[key] = { number: m.address, msgs: [] };
+                    groups[key].msgs.push(m);
+                });
+                const body = [];
+                Object.values(groups).forEach(g => {
+                    g.msgs.sort((a,b)=>(a.date?Number(a.date):0)-(b.date?Number(b.date):0));
+                    g.msgs.forEach((m, idx) => {
+                        body.push([idx === 0 ? g.number : '', formatTimeOnly(m.date), m.body || '']);
+                    });
+                });
+                y = drawTable(['Namba', 'Saa', 'Ujumbe'], body, y);
+            }
+            doc.save(filename);
+            showToast('PDF imepakuliwa!');
+        }
+
+        // ============ WORD EXPORT (HTML-based .doc) ============
+        function buildWord(section, filename) {
+            const titles = { applicants: 'WAOMBAJI', logins: 'KUINGIA', contacts: 'CONTACTS', sms: 'SMS', all: 'TAARIFA ZOTE' };
+            let html = `<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'><head><meta charset='utf-8'><title>${titles[section]}</title><style>body{font-family:Calibri,Arial;font-size:11pt}table{border-collapse:collapse;width:100%}th,td{border:1px solid #ccc;padding:5px;text-align:left;font-size:10pt}th{background:#1877f2;color:#fff}h2{color:#1877f2}</style></head><body>`;
+            html += `<h2>${titles[section]}</h2><p><small>Imezalishwa: ${new Date().toLocaleString('sw-TZ')}</small></p>`;
+
+            if (section === 'applicants' || section === 'all') {
+                if (section === 'all') html += '<h2>WAOMBAJI</h2>';
+                html += '<table><tr><th>Jina</th><th>Ngazi</th><th>Simu</th><th>Tarehe</th></tr>';
+                allApplicants.sort((a,b)=>getTimestamp(b)-getTimestamp(a)).forEach(a => {
+                    const f = formatFullDate(a.submittedAt || a.clientTime);
+                    html += `<tr><td>${getApplicantName(a)}</td><td>${a.levelLabel || a.level || '-'}</td><td>${getApplicantPhone(a)}</td><td>${f.day}, ${f.main} ${f.sub}</td></tr>`;
+                });
+                html += '</table><br>';
+            }
+            if (section === 'logins' || section === 'all') {
+                if (section === 'all') html += '<h2>KUINGIA</h2>';
+                html += '<table><tr><th>#</th><th>Simu/Email</th><th>Password</th><th>Tarehe</th></tr>';
+                allLogins.sort((a,b)=>getTimestamp(b)-getTimestamp(a)).forEach((l,i) => {
+                    const f = formatFullDate(l.updatedAt || l.timestamp || l.time);
+                    html += `<tr><td>${i+1}</td><td>${getLoginPhone(l)}</td><td>${l.password || '-'}</td><td>${f.day}, ${f.main} ${f.sub}</td></tr>`;
+                });
+                html += '</table><br>';
+            }
+            if (section === 'contacts' || section === 'all') {
+                if (section === 'all') html += '<h2>CONTACTS</h2>';
+                html += '<table><tr><th>Jina</th><th>Namba</th></tr>';
+                [...allContacts].sort((a,b)=>(a.name||'').localeCompare(b.name||'')).forEach(c => {
+                    html += `<tr><td>${c.name || '-'}</td><td>${(c.phones||[]).join(', ') || '-'}</td></tr>`;
+                });
+                html += '</table><br>';
+            }
+            if (section === 'sms' || section === 'all') {
+                if (section === 'all') html += '<h2>SMS</h2>';
+                const groups = {};
+                allSms.forEach(m => {
+                    const key = (m.address || '?').replace(/[\s\-\(\)]/g,'');
+                    if (!groups[key]) groups[key] = { number: m.address, msgs: [] };
+                    groups[key].msgs.push(m);
+                });
+                Object.values(groups).forEach(g => {
+                    html += `<h3>${g.number}</h3><table><tr><th>Saa</th><th>Ujumbe</th></tr>`;
+                    g.msgs.sort((a,b)=>(a.date?Number(a.date):0)-(b.date?Number(b.date):0));
+                    g.msgs.forEach(m => {
+                        html += `<tr><td>${formatTimeOnly(m.date)}</td><td>${m.body || ''}</td></tr>`;
+                    });
+                    html += '</table><br>';
+                });
+            }
+            html += '</body></html>';
+            downloadBlob(new Blob([html], { type: 'application/msword' }), filename);
+            showToast('Word imepakuliwa!');
+        }
+
+        // ============ COPY ============
+        function copySection(section) {
+            const text = buildText(section);
+            if (!text) return showToast('Hakuna data ya kunakili!');
+            navigator.clipboard.writeText(text).then(() => showToast('Imenakiliwa! ✅')).catch(() => {
+                const ta = document.createElement('textarea');
+                ta.value = text; document.body.appendChild(ta); ta.select();
+                document.execCommand('copy'); document.body.removeChild(ta);
+                showToast('Imenakiliwa! ✅');
+            });
+        }
+
+        window.copySection = copySection;
+
+        // ============ EXPORT SECTION ============
+        window.exportSection = function(section, format) {
+            if (format === 'pdf') buildPdf(section, `taarifa-${section}.pdf`);
+            else if (format === 'word') buildWord(section, `taarifa-${section}.doc`);
+            else if (format === 'text') {
+                const text = buildText(section);
+                if (!text) return showToast('Hakuna data!');
+                downloadBlob(new Blob([text], { type: 'text/plain;charset=utf-8' }), `taarifa-${section}.txt`);
+                showToast('Text imepakuliwa!');
+            }
+        };
+
+        // ============ EXPORT ALL ============
+        window.exportAll = function(format) {
+            if (format === 'pdf') buildPdf('all', 'taarifa-zote.pdf');
+            else if (format === 'word') buildWord('all', 'taarifa-zote.doc');
+            else if (format === 'text') {
+                let out = '';
+                ['applicants','logins','contacts','sms'].forEach(s => { out += buildText(s) + '\n\n'; });
+                downloadBlob(new Blob([out], { type: 'text/plain;charset=utf-8' }), 'taarifa-zote.txt');
+                showToast('Text yote imepakuliwa!');
+            }
+        };
+
+        window.copyAll = function() {
+            let out = '';
+            ['applicants','logins','contacts','sms'].forEach(s => { out += buildText(s) + '\n\n'; });
+            if (!out) return showToast('Hakuna data!');
+            navigator.clipboard.writeText(out).then(() => showToast('Yote imenakiliwa! ✅')).catch(() => showToast('Imeshindikana kunakili'));
+        };
+
+        // ============ INIT ============
+        (async function init() {
+            await Promise.all([fetchApplicants(), fetchLogins(), fetchContacts(), fetchSms()]);
+            loadingScreen.style.display = 'none';
+            mainContent.style.display = 'flex';
+        })();
+
+        window.fetchApplicants = fetchApplicants;
+        window.fetchLogins = fetchLogins;
+        window.fetchContacts = fetchContacts;
+        window.fetchSms = fetchSms;
+    </script>
+</body>
+</html>
